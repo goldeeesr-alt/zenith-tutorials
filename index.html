@@ -1,49 +1,99 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1f">
 <title>ZENITH TUTORIALS</title>
 <style>
-  body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:24px}
-  input{display:block;width:100%;max-width:320px;margin:10px auto;padding:14px;font-size:18px;border-radius:10px;border:0;box-sizing:border-box}
-  button{border:0;border-radius:12px;padding:14px 28px;font-size:18px;background:#2563eb;color:#fff}
-  #big{width:230px;height:230px;border-radius:50%;font-size:26px;font-weight:700;background:#16a34a;margin:32px auto;display:block}
-  #big.out{background:#ea580c}
-  button:disabled{opacity:.5}
-  #early p{font-size:22px;font-weight:700}
-  #sos{background:#dc2626}
-  #report{white-space:pre-line;font-size:17px}
-  #msg{font-size:18px;min-height:48px;white-space:pre-line}
+  :root{--gold:#e6c36a;--ink:#f4f1e8;--mute:#8f9ab5;--line:rgba(230,195,106,.2);--card:rgba(255,255,255,.045)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 60% at 50% 0,#1c2748 0,#0a0f1f 65%) #0a0f1f fixed;text-align:center}
+  .wrap{max-width:400px;margin:0 auto;padding:28px 20px 40px}
+  .logo{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#f6dc96,#b98d2f);color:#141a30;font:700 32px Georgia,serif;box-shadow:0 10px 30px rgba(230,195,106,.28)}
+  h1{margin:0;font:600 21px Georgia,serif;letter-spacing:.16em;color:var(--gold)}
+  .sub{margin:6px 0 0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:20px}
+  h2{margin:0;font-size:20px;font-weight:600}
+  .muted{color:var(--mute);font-size:13px;margin:4px 0 0}
+  input{display:block;width:100%;margin-top:14px;padding:15px 16px;font-size:17px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(0,0,0,.28);color:var(--ink);outline:0;color-scheme:dark}
+  input:focus{border-color:var(--gold)}
+  button{font:600 16px system-ui,sans-serif;border:0;border-radius:14px;padding:15px 20px;cursor:pointer;color:var(--ink);
+    background:var(--card);border:1px solid var(--line)}
+  button:active{transform:scale(.97)}
+  .gold{width:100%;margin-top:16px;background:linear-gradient(145deg,#f6dc96,#c2973a);color:#141a30;border:0}
+  #clock{font:300 46px system-ui,sans-serif;letter-spacing:.02em;margin-top:22px;font-variant-numeric:tabular-nums}
+  #day{color:var(--mute);font-size:13px}
+  .ring{width:232px;height:232px;margin:26px auto;padding:10px;border-radius:50%;border:1px solid var(--line)}
+  #big{width:100%;height:100%;border-radius:50%;border:0;font-size:22px;line-height:1.3;color:#fff;
+    background:linear-gradient(150deg,#2fbf8a,#0c6e55);box-shadow:0 16px 45px rgba(31,170,122,.35),inset 0 2px 0 rgba(255,255,255,.25)}
+  #big.out{background:linear-gradient(150deg,#f0a04b,#b4561c);box-shadow:0 16px 45px rgba(230,130,50,.35),inset 0 2px 0 rgba(255,255,255,.25)}
+  #big.done{background:var(--card);color:var(--gold);box-shadow:none}
+  #big:disabled:not(.done){opacity:.6}
+  .tiles{display:flex;gap:12px}
+  .tile{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .tile small{display:block;color:var(--mute);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+  .tile b{display:block;font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums}
+  #late{margin-top:12px;padding:11px;border-radius:14px;background:rgba(240,90,90,.14);color:#ffb4b4;font-weight:600}
+  .actions{display:flex;gap:12px;margin-top:18px}
+  .actions button{flex:1}
+  #sos{width:100%;margin-top:14px;background:linear-gradient(145deg,#e5534b,#a8201a);border:0}
+  #msg{min-height:22px;margin:16px 0 0;font-size:15px;line-height:1.5}
+  .rep h3{margin:0 0 8px;font-size:15px;color:var(--gold);text-align:left}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px}
+  .row span:first-child{color:var(--mute)}
+  .row.total{border:0;font-size:19px;font-weight:700}
+  .row.total span{color:var(--gold)}
 </style>
 </head>
 <body>
-<h1>ZENITH TUTORIALS</h1>
-<h2 id="title">Teacher Attendance</h2>
-<div id="login" hidden>
-  <input id="id" placeholder="Teacher ID (jaise T1)" autocapitalize="characters">
-  <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
-  <button id="save">Login</button>
-</div>
-<div id="main" hidden>
-  <button id="big" disabled>...</button>
-  <div id="leave">
-    <button id="ask">Chhutti chahiye</button>
-    <div id="form" hidden>
-      <input id="date" type="date">
-      <button id="send">Bhejo</button>
+<div class="wrap">
+  <div class="logo">Z</div>
+  <h1>ZENITH TUTORIALS</h1>
+  <p class="sub">Teacher Attendance</p>
+
+  <div id="login" class="card" hidden>
+    <h2>Welcome</h2>
+    <p class="muted">Sign in with your Teacher ID and PIN</p>
+    <input id="id" placeholder="Teacher ID (e.g. T1)" autocapitalize="characters" autocomplete="off">
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+    <button id="save" class="gold">Sign In</button>
+  </div>
+
+  <div id="main" hidden>
+    <div id="clock"></div>
+    <div id="day"></div>
+    <div class="card"><h2 id="title">Hello</h2></div>
+    <div class="ring"><button id="big" disabled>...</button></div>
+    <div class="tiles">
+      <div class="tile"><small>Check In</small><b id="tin">--:--</b></div>
+      <div class="tile"><small>Check Out</small><b id="tout">--:--</b></div>
     </div>
+    <div id="late" hidden></div>
+    <div id="early" class="card" hidden>
+      <h2>It's not time to check out yet.</h2>
+      <button id="sos">Emergency Check Out</button>
+    </div>
+    <div class="actions">
+      <button id="ask">Request Leave</button>
+      <button id="mine">My Salary</button>
+    </div>
+    <div id="form" class="card" hidden>
+      <h2>Request Leave</h2>
+      <p class="muted">For today, send it before 12:00 PM</p>
+      <input id="date" type="date">
+      <button id="send" class="gold">Send Request</button>
+    </div>
+    <div id="report"></div>
   </div>
-  <button id="mine">Meri salary</button>
-  <p id="report"></p>
-  <div id="early" hidden>
-    <p>Abhi time nhi hua.</p>
-    <button id="sos">🚨 Emergency hai</button>
-  </div>
+  <p id="msg"></p>
 </div>
-<p id="msg"></p>
 <script>
-// Yahan apna Apps Script Web App URL paste karein
+// Apps Script Web App URL
 var API = 'https://script.google.com/macros/s/AKfycbw_m3ldUKw04rdhtAQHPEKg1W_pcbgdSRa8-ZB_682jdHsJN33jtFj77Dz0XYEfZq8E/exec';
 
 var $ = function (x) { return document.getElementById(x); };
@@ -55,6 +105,13 @@ if (!device) {
 }
 var next = 'status';
 
+function tick() {
+  var d = new Date();
+  $('clock').textContent = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+  $('day').textContent = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+tick(); setInterval(tick, 5000);
+
 function call(data) {
   data.id = store.getItem('id'); data.pin = store.getItem('pin'); data.device = device;
   return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
@@ -64,9 +121,9 @@ function show(r) {
   $('early').hidden = true;
   if (!r.ok) {
     $('msg').textContent = '❌ ' + r.msg;
-    if (/PIN galat/.test(r.msg)) { $('login').hidden = false; $('main').hidden = true; return; }
+    if (/ID or PIN|Too many/.test(r.msg)) { $('login').hidden = false; $('main').hidden = true; return; }
     $('big').disabled = false;
-    if (next === 'status') $('big').textContent = 'Dobara try karein';
+    if (next === 'status') $('big').textContent = 'Try Again';
     else label();
     return;
   }
@@ -75,26 +132,29 @@ function show(r) {
     $('early').hidden = false;
     return;
   }
-  $('title').textContent = 'Namaste, ' + r.name;
+  $('title').textContent = 'Hello, ' + r.name;
   next = !r.inTime ? 'in' : (!r.outTime ? 'out' : 'done');
-  $('msg').textContent = !r.inTime ? '' : '✅ In: ' + r.inTime + (r.outTime ? '  |  Out: ' + r.outTime : '') +
-    (r.late ? '\nYou Are ' + r.late + ' min late.' : '');
+  $('msg').textContent = '';
+  $('tin').textContent = r.inTime || '--:--';
+  $('tout').textContent = r.outTime || '--:--';
+  $('late').hidden = !r.late;
+  $('late').textContent = r.late ? 'You Are ' + r.late + ' min late.' : '';
   label();
 }
 
 function label() {
   var b = $('big');
-  b.textContent = next === 'in' ? 'Attendance Lagao' : next === 'out' ? 'Check Out' : 'Aaj ka ho gaya';
-  b.className = next === 'out' ? 'out' : '';
+  b.textContent = next === 'in' ? 'Mark Attendance' : next === 'out' ? 'Check Out' : '✓ Done for today';
+  b.className = next === 'out' ? 'out' : next === 'done' ? 'done' : '';
   b.disabled = next === 'done';
 }
 
-function offline() { show({ ok: false, msg: 'Internet check karein.' }); }
+function offline() { show({ ok: false, msg: 'Please check your internet connection.' }); }
 
 function load() {
   $('login').hidden = true; $('main').hidden = false;
   next = 'status';
-  $('big').disabled = true; $('big').textContent = '...';
+  $('big').disabled = true; $('big').textContent = 'Loading...';
   call({ action: 'status' }).then(show, offline);
 }
 
@@ -110,54 +170,79 @@ $('ask').onclick = function () {
   d = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('date').min = d; $('date').value = d;
   $('form').hidden = !$('form').hidden;
+  $('report').textContent = '';
 };
 
 $('send').onclick = function () {
   var date = $('date').value;
-  if (!date || !confirm(date + ' ki chhutti bhejni hai?')) return;
+  if (!date || !confirm('Send a leave request for ' + date + '?')) return;
   $('send').disabled = true;
   call({ action: 'leave', date: date }).then(function (r) {
     $('send').disabled = false;
-    $('msg').textContent = r.ok ? '✅ ' + r.leave + ' ki chhutti bhej di gayi.' : '❌ ' + r.msg;
+    $('msg').textContent = r.ok ? '✅ Leave request sent for ' + r.leave + '.' : '❌ ' + r.msg;
     if (r.ok) $('form').hidden = true;
   }, function () {
     $('send').disabled = false;
-    $('msg').textContent = '❌ Internet check karein.';
+    $('msg').textContent = '❌ Please check your internet connection.';
   });
 };
 
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function rupees(v) { return '₹' + Number(v || 0).toLocaleString('en-IN'); }
+
 $('mine').onclick = function () {
-  if ($('report').textContent) { $('report').textContent = ''; return; }
-  $('report').textContent = '...';
+  var box = $('report');
+  if (box.textContent) { box.textContent = ''; return; }
+  $('form').hidden = true;
+  box.textContent = 'Loading...';
   call({ action: 'me' }).then(function (r) {
-    if (!r.ok) { $('report').textContent = '❌ ' + r.msg; return; }
-    var keys = ['Present', 'Half day', 'Batakar chhutti', 'Bina bataye', 'Late', 'Emergency', 'Katauti'];
-    $('report').textContent = r.report.filter(function (m) { return m.data.ID; }).map(function (m) {
-      var lines = keys.map(function (k) { return k + ': ' + m.data[k]; });
-      if (!m.running) lines.push('Milenge: ₹' + m.data['Dene hain']);
-      return m.month + (m.running ? ' (abhi tak)' : '') + '\n' + lines.join('\n');
-    }).join('\n\n');
-  }, function () { $('report').textContent = '❌ Internet check karein.'; });
+    box.textContent = '';
+    if (!r.ok) { box.textContent = '❌ ' + r.msg; return; }
+    // [label, column name in the salary sheet]
+    var keys = [['Present', 'Present'], ['Half Days', 'Half day'], ['Informed Leave', 'Batakar chhutti'],
+      ['Uninformed Leave', 'Bina bataye'], ['Late Arrivals', 'Late'], ['Emergency Exits', 'Emergency']];
+    r.report.filter(function (m) { return m.data.ID; }).forEach(function (m) {
+      var card = el('div', 'card rep');
+      var name = new Date(m.month + '-01T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      card.appendChild(el('h3', '', name + (m.running ? ' (so far)' : '')));
+      function row(k, v, cls) {
+        var line = el('div', 'row' + (cls || ''));
+        line.appendChild(el('span', '', k)); line.appendChild(el('span', '', v));
+        card.appendChild(line);
+      }
+      keys.forEach(function (k) { row(k[0], m.data[k[1]]); });
+      row('Deduction', rupees(m.data.Katauti));
+      if (!m.running) row('Net Salary', rupees(m.data['Dene hain']), ' total');
+      box.appendChild(card);
+    });
+  }, function () { box.textContent = '❌ Please check your internet connection.'; });
 };
 
 $('big').onclick = function () {
   if (next === 'status') return load();
   var action = next;
-  if (action === 'out' && !confirm('Check Out karna hai?')) return;
+  if (action === 'out' && !confirm('Do you want to check out?')) return;
   punch(action, false);
 };
 
 $('sos').onclick = function () {
-  if (confirm('Emergency Check Out karna hai? Admin ko dikhega.')) punch('out', true);
+  if (confirm('Emergency check out? The admin will see this.')) punch('out', true);
 };
 
 function punch(action, emergency) {
   $('early').hidden = true;
-  $('big').disabled = true; $('big').textContent = 'Location...';
+  $('msg').textContent = '';
+  $('big').disabled = true; $('big').textContent = 'Locating...';
   navigator.geolocation.getCurrentPosition(function (p) {
     call({ action: action, emergency: emergency, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }).then(show, offline);
   }, function () {
-    show({ ok: false, msg: 'Location on karein aur permission Allow karein.' });
+    show({ ok: false, msg: 'Turn on Location and tap Allow.' });
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 }
 
