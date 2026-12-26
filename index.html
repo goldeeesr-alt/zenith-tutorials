@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZENITH TUTORIALS</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center;padding:24px}
+  input{display:block;width:100%;max-width:320px;margin:10px auto;padding:14px;font-size:18px;border-radius:10px;border:0;box-sizing:border-box}
+  button{border:0;border-radius:12px;padding:14px 28px;font-size:18px;background:#2563eb;color:#fff}
+  #big{width:230px;height:230px;border-radius:50%;font-size:26px;font-weight:700;background:#16a34a;margin:32px auto;display:block}
+  #big.out{background:#ea580c}
+  button:disabled{opacity:.5}
+  #early p{font-size:22px;font-weight:700}
+  #sos{background:#dc2626}
+  #report{white-space:pre-line;font-size:17px}
+  #msg{font-size:18px;min-height:48px;white-space:pre-line}
+</style>
+</head>
+<body>
+<h1>ZENITH TUTORIALS</h1>
+<h2 id="title">Teacher Attendance</h2>
+<div id="login" hidden>
+  <input id="id" placeholder="Teacher ID (jaise T1)" autocapitalize="characters">
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+  <button id="save">Login</button>
+</div>
+<div id="main" hidden>
+  <button id="big" disabled>...</button>
+  <div id="leave">
+    <button id="ask">Chhutti chahiye</button>
+    <div id="form" hidden>
+      <input id="date" type="date">
+      <button id="send">Bhejo</button>
+    </div>
+  </div>
+  <button id="mine">Meri salary</button>
+  <p id="report"></p>
+  <div id="early" hidden>
+    <p>Abhi time nhi hua.</p>
+    <button id="sos">🚨 Emergency hai</button>
+  </div>
+</div>
+<p id="msg"></p>
+<script>
+// Yahan apna Apps Script Web App URL paste karein
+var API = 'https://script.google.com/macros/s/AKfycbw_m3ldUKw04rdhtAQHPEKg1W_pcbgdSRa8-ZB_682jdHsJN33jtFj77Dz0XYEfZq8E/exec';
+
+var $ = function (x) { return document.getElementById(x); };
+var store = window.localStorage;
+var device = store.getItem('device');
+if (!device) {
+  device = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  store.setItem('device', device);
+}
+var next = 'status';
+
+function call(data) {
+  data.id = store.getItem('id'); data.pin = store.getItem('pin'); data.device = device;
+  return fetch(API, { method: 'POST', body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+}
+
+function show(r) {
+  $('early').hidden = true;
+  if (!r.ok) {
+    $('msg').textContent = '❌ ' + r.msg;
+    if (/PIN galat/.test(r.msg)) { $('login').hidden = false; $('main').hidden = true; return; }
+    $('big').disabled = false;
+    if (next === 'status') $('big').textContent = 'Dobara try karein';
+    else label();
+    return;
+  }
+  if (r.early) {
+    label();
+    $('early').hidden = false;
+    return;
+  }
+  $('title').textContent = 'Namaste, ' + r.name;
+  next = !r.inTime ? 'in' : (!r.outTime ? 'out' : 'done');
+  $('msg').textContent = !r.inTime ? '' : '✅ In: ' + r.inTime + (r.outTime ? '  |  Out: ' + r.outTime : '') +
+    (r.late ? '\nYou Are ' + r.late + ' min late.' : '');
+  label();
+}
+
+function label() {
+  var b = $('big');
+  b.textContent = next === 'in' ? 'Attendance Lagao' : next === 'out' ? 'Check Out' : 'Aaj ka ho gaya';
+  b.className = next === 'out' ? 'out' : '';
+  b.disabled = next === 'done';
+}
+
+function offline() { show({ ok: false, msg: 'Internet check karein.' }); }
+
+function load() {
+  $('login').hidden = true; $('main').hidden = false;
+  next = 'status';
+  $('big').disabled = true; $('big').textContent = '...';
+  call({ action: 'status' }).then(show, offline);
+}
+
+$('save').onclick = function () {
+  store.setItem('id', $('id').value.trim().toUpperCase());
+  store.setItem('pin', $('pin').value.trim());
+  $('msg').textContent = '';
+  load();
+};
+
+$('ask').onclick = function () {
+  var d = new Date();
+  d = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('date').min = d; $('date').value = d;
+  $('form').hidden = !$('form').hidden;
+};
+
+$('send').onclick = function () {
+  var date = $('date').value;
+  if (!date || !confirm(date + ' ki chhutti bhejni hai?')) return;
+  $('send').disabled = true;
+  call({ action: 'leave', date: date }).then(function (r) {
+    $('send').disabled = false;
+    $('msg').textContent = r.ok ? '✅ ' + r.leave + ' ki chhutti bhej di gayi.' : '❌ ' + r.msg;
+    if (r.ok) $('form').hidden = true;
+  }, function () {
+    $('send').disabled = false;
+    $('msg').textContent = '❌ Internet check karein.';
+  });
+};
+
+$('mine').onclick = function () {
+  if ($('report').textContent) { $('report').textContent = ''; return; }
+  $('report').textContent = '...';
+  call({ action: 'me' }).then(function (r) {
+    if (!r.ok) { $('report').textContent = '❌ ' + r.msg; return; }
+    var keys = ['Present', 'Half day', 'Batakar chhutti', 'Bina bataye', 'Late', 'Emergency', 'Katauti'];
+    $('report').textContent = r.report.filter(function (m) { return m.data.ID; }).map(function (m) {
+      var lines = keys.map(function (k) { return k + ': ' + m.data[k]; });
+      if (!m.running) lines.push('Milenge: ₹' + m.data['Dene hain']);
+      return m.month + (m.running ? ' (abhi tak)' : '') + '\n' + lines.join('\n');
+    }).join('\n\n');
+  }, function () { $('report').textContent = '❌ Internet check karein.'; });
+};
+
+$('big').onclick = function () {
+  if (next === 'status') return load();
+  var action = next;
+  if (action === 'out' && !confirm('Check Out karna hai?')) return;
+  punch(action, false);
+};
+
+$('sos').onclick = function () {
+  if (confirm('Emergency Check Out karna hai? Admin ko dikhega.')) punch('out', true);
+};
+
+function punch(action, emergency) {
+  $('early').hidden = true;
+  $('big').disabled = true; $('big').textContent = 'Location...';
+  navigator.geolocation.getCurrentPosition(function (p) {
+    call({ action: action, emergency: emergency, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }).then(show, offline);
+  }, function () {
+    show({ ok: false, msg: 'Location on karein aur permission Allow karein.' });
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
+if (store.getItem('id')) load(); else $('login').hidden = false;
+</script>
+</body>
+</html>
