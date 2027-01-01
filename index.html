@@ -209,7 +209,7 @@ $('mine').onclick = function () {
     if (!r.ok) { box.textContent = '❌ ' + r.msg; return; }
     // [label, column name in the salary sheet]
     var keys = [['Present', 'Present'], ['Half Days', 'Half day'], ['Informed Leave', 'Batakar chhutti'],
-      ['Uninformed Leave', 'Bina bataye'], ['Late (25% cut)', 'Late'], ['Emergency Exits', 'Emergency']];
+      ['Uninformed Leave', 'Bina bataye'], ['Late (3 = half day)', 'Late'], ['Emergency Exits', 'Emergency']];
     r.report.filter(function (m) { return m.data.ID; }).forEach(function (m) {
       var card = el('div', 'card rep');
       var name = new Date(m.month + '-01T12:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
