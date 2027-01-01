@@ -87,7 +87,7 @@
     </div>
     <div id="form" class="card" hidden>
       <h2>Request Leave</h2>
-      <p class="muted">For today, send it before 12:00 PM</p>
+      <p class="muted">Send by 11:00 PM the day before. No same-day leave.</p>
       <input id="date" type="date">
       <button id="send" class="gold">Send Request</button>
     </div>
@@ -170,7 +170,7 @@ $('save').onclick = function () {
 
 $('ask').onclick = function () {
   var d = new Date();
-  d = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  d = new Date(d.getTime() + 86400000 - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('date').min = d; $('date').value = d;
   $('form').hidden = !$('form').hidden;
   $('report').textContent = '';
