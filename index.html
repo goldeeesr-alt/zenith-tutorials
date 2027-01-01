@@ -140,8 +140,8 @@ function show(r) {
   $('msg').textContent = '';
   $('tin').textContent = r.inTime || '--:--';
   $('tout').textContent = r.outTime || '--:--';
-  $('late').hidden = !r.late;
-  $('late').textContent = r.late ? 'You Are ' + r.late + ' min late.' : '';
+  $('late').hidden = !r.late && !r.note;
+  $('late').textContent = (r.late ? 'You Are ' + r.late + ' min late. ' : '') + (r.note || '');
   label();
 }
 
